@@ -162,12 +162,13 @@ describe('stackExchangeProvider', () => {
   });
 });
 
+/** A YouTube 403 error response with the given reason code. */
+const youtubeError = (reason: string) =>
+  jsonResponse({ error: { code: 403, errors: [{ reason }] } }, 403);
+
 // Error mapping: YouTube uses HTTP 403 both for exhausted quota and for
 // configuration problems, so the error reason decides which one users see.
 describe('youtubeProvider errors', () => {
-  const youtubeError = (reason: string) =>
-    jsonResponse({ error: { code: 403, errors: [{ reason }] } }, 403);
-
   it('reports quotaExceeded as rate limited', async () => {
     const fetchFn = mockFetch(youtubeError('quotaExceeded'));
     await expect(youtubeProvider.search('x', providerContext(fetchFn))).rejects.toMatchObject({
