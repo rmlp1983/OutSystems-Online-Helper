@@ -1,0 +1,149 @@
+// @vitest-environment node
+import { describe, expect, it } from 'vitest';
+import { ProviderError } from '../errors.js';
+import { jsonResponse, mockFetch, providerContext } from '../test/helpers.js';
+import { stackExchangeProvider } from './stackExchange.js';
+import { tavilyProvider } from './tavily.js';
+import { youtubeProvider } from './youtube.js';
+
+describe('tavilyProvider', () => {
+  it('sends an authenticated request and classifies results', async () => {
+    const fetchFn = mockFetch(
+      jsonResponse({
+        answer: 'Aggregates are **visual** queries.',
+        results: [
+          {
+            title: 'Aggregates &amp; queries',
+            url: 'https://success.outsystems.com/documentation/11/aggregates',
+            content: 'Use aggregates to fetch data.',
+          },
+          { title: 'Blog', url: 'https://medium.com/x/outsystems', content: 'An article.' },
+          { title: 'Bad link', url: 'javascript:alert(1)', content: 'nope' },
+        ],
+      }),
+    );
+
+    const output = await tavilyProvider.search('aggregates', providerContext(fetchFn));
+
+    const [url, init] = fetchFn.mock.calls[0] ?? [];
+    expect(url).toBe('https://api.tavily.com/search');
+    expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer tavily-test-key');
+    expect(JSON.parse(String(init?.body))).toMatchObject({ query: 'OutSystems aggregates' });
+
+    expect(output.answer).toBe('Aggregates are visual queries.');
+    expect(output.results).toHaveLength(2);
+    expect(output.results[0]).toMatchObject({
+      title: 'Aggregates & queries',
+      category: 'docs',
+      site: 'success.outsystems.com',
+      source: 'tavily',
+    });
+    expect(output.results[1]?.category).toBe('articles');
+  });
+
+  it('does not add "OutSystems" twice', async () => {
+    const fetchFn = mockFetch(jsonResponse({ results: [] }));
+    await tavilyProvider.search('outsystems timers', providerContext(fetchFn));
+    expect(JSON.parse(String(fetchFn.mock.calls[0]?.[1]?.body)).query).toBe('outsystems timers');
+  });
+
+  it('reports quota errors as rate limited', async () => {
+    const fetchFn = mockFetch(jsonResponse({}, 429));
+    await expect(tavilyProvider.search('x', providerContext(fetchFn))).rejects.toMatchObject({
+      state: 'rate_limited',
+    });
+  });
+
+  it('is disabled without an API key', () => {
+    expect(tavilyProvider.isEnabled({ providerTimeoutMs: 1 })).toBe(false);
+  });
+});
+
+describe('youtubeProvider', () => {
+  it('maps videos and keeps only trusted thumbnails', async () => {
+    const fetchFn = mockFetch(
+      jsonResponse({
+        items: [
+          {
+            id: { videoId: 'abc123DEF_-' },
+            snippet: {
+              title: 'Reactive Web &#39;tips&#39;',
+              description: 'A tutorial',
+              channelTitle: 'Channel',
+              publishedAt: '2025-03-01T00:00:00Z',
+              thumbnails: { medium: { url: 'https://i.ytimg.com/vi/abc/mq.jpg' } },
+            },
+          },
+          {
+            id: { videoId: 'zzz999zzz99' },
+            snippet: { title: 'Other', thumbnails: { medium: { url: 'https://evil.test/x.jpg' } } },
+          },
+          { id: {}, snippet: { title: 'No id' } },
+        ],
+      }),
+    );
+
+    const { results } = await youtubeProvider.search('reactive', providerContext(fetchFn));
+
+    const requested = new URL(String(fetchFn.mock.calls[0]?.[0]));
+    expect(requested.searchParams.get('q')).toBe('OutSystems reactive');
+    expect(requested.searchParams.get('key')).toBe('youtube-test-key');
+
+    expect(results).toHaveLength(2);
+    expect(results[0]).toMatchObject({
+      title: "Reactive Web 'tips'",
+      url: 'https://www.youtube.com/watch?v=abc123DEF_-',
+      category: 'videos',
+      thumbnailUrl: 'https://i.ytimg.com/vi/abc/mq.jpg',
+      author: 'Channel',
+    });
+    expect(results[1]?.thumbnailUrl).toBeUndefined();
+  });
+});
+
+describe('stackExchangeProvider', () => {
+  it('maps questions and works without a key', async () => {
+    const fetchFn = mockFetch(
+      jsonResponse({
+        items: [
+          {
+            question_id: 42,
+            title: 'How to use &quot;Aggregate&quot;?',
+            link: 'https://stackoverflow.com/questions/42/how-to-use-aggregate',
+            body: '<p>I tried <code>GetUsers</code></p>',
+            score: 3,
+            is_answered: true,
+            creation_date: 1_700_000_000,
+            owner: { display_name: 'dev' },
+          },
+        ],
+      }),
+    );
+
+    const { results } = await stackExchangeProvider.search(
+      'aggregate',
+      providerContext(fetchFn, { providerTimeoutMs: 1000 }),
+    );
+
+    const requested = new URL(String(fetchFn.mock.calls[0]?.[0]));
+    expect(requested.searchParams.get('tagged')).toBe('outsystems');
+    expect(requested.searchParams.has('key')).toBe(false);
+    expect(results[0]).toMatchObject({
+      title: 'How to use "Aggregate"?',
+      snippet: 'I tried GetUsers',
+      category: 'qa',
+      score: 3,
+      isAnswered: true,
+      publishedAt: '2023-11-14T22:13:20.000Z',
+    });
+  });
+
+  it('detects throttling', async () => {
+    const fetchFn = mockFetch(
+      jsonResponse({ error_id: 502, error_name: 'throttle_violation' }, 400),
+    );
+    const promise = stackExchangeProvider.search('x', providerContext(fetchFn));
+    await expect(promise).rejects.toBeInstanceOf(ProviderError);
+    await expect(promise).rejects.toMatchObject({ state: 'rate_limited' });
+  });
+});
