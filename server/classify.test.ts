@@ -1,7 +1,13 @@
 // @vitest-environment node
+/**
+ * Unit tests for `classifyUrl` (server/classify.ts). Runs in the Node
+ * environment (directive above) instead of the default jsdom, like every
+ * server test.
+ */
 import { describe, expect, it } from 'vitest';
 import { classifyUrl } from './classify.js';
 
+// Covers one representative URL per category, plus the invalid-URL fallback.
 describe('classifyUrl', () => {
   it.each([
     ['https://success.outsystems.com/documentation/11/developing_an_application/', 'docs'],

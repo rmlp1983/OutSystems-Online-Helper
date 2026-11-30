@@ -1,3 +1,11 @@
+/**
+ * End-to-end UI tests for the whole app in jsdom: home screen, searching,
+ * URL sync, result tabs, shared links and error handling.
+ *
+ * `fetch` is replaced with `vi.stubGlobal`, so `/api/search` returns canned
+ * responses and no network is used. `src/test/setup.ts` resets the URL,
+ * localStorage and theme after each test.
+ */
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -5,6 +13,7 @@ import type { SearchResponse } from '../../shared/search';
 import { renderWithProviders } from '../test/render';
 import { App } from './App';
 
+/** Canned API response: one docs result, one answered Q&A result, YouTube disabled. */
 const RESPONSE: SearchResponse = {
   query: 'aggregates',
   answer: 'Aggregates let you query entities visually.',
@@ -38,6 +47,7 @@ const RESPONSE: SearchResponse = {
   ],
 };
 
+/** Replaces the global `fetch` with a mock that always resolves to `response`. */
 function stubFetch(response: Response) {
   const fetchMock = vi.fn<typeof fetch>(async () => response);
   vi.stubGlobal('fetch', fetchMock);
@@ -61,6 +71,8 @@ describe('App', () => {
     await user.type(screen.getByLabelText('Your OutSystems question'), 'Aggregates{Enter}');
 
     expect(await screen.findByText('Aggregates documentation')).toBeInTheDocument();
+    // The API gets the normalised query (one cache key), while the URL keeps
+    // what the user typed.
     expect(fetchMock).toHaveBeenCalledWith('/api/search?q=aggregates', expect.anything());
     expect(window.location.search).toBe('?q=Aggregates');
 
@@ -69,6 +81,7 @@ describe('App', () => {
       'Video search is not configured.',
     );
 
+    // Switching to the Q&A tab shows only Q&A results.
     await user.click(screen.getByRole('tab', { name: /q&a/i }));
     const panel = screen.getByRole('tabpanel');
     expect(within(panel).getByText('Aggregate with join returns duplicates')).toBeInTheDocument();
@@ -77,6 +90,7 @@ describe('App', () => {
   });
 
   it('loads results from a shared link', async () => {
+    // Simulate opening a shared /?q=… link before the app mounts.
     window.history.replaceState(null, '', '/?q=aggregates');
     stubFetch(new Response(JSON.stringify(RESPONSE), { status: 200 }));
     renderWithProviders(<App />);

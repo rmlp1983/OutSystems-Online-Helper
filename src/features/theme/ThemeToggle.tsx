@@ -1,7 +1,15 @@
+/**
+ * Light / System / Dark switch shown in the header.
+ *
+ * Native radio buttons inside a fieldset give the expected keyboard model
+ * (Tab into the group, arrow keys to move) and screen-reader semantics for
+ * free; the inputs are visually hidden and the labels show icons instead.
+ */
 import type { ThemePreference } from './themeContext';
 import { useTheme } from './useTheme';
 import styles from './ThemeToggle.module.css';
 
+/** The three choices, in display order, with their SVG icon paths (24×24 viewBox). */
 const OPTIONS: { value: ThemePreference; label: string; icon: string }[] = [
   {
     value: 'light',
@@ -26,9 +34,12 @@ export function ThemeToggle() {
 
   return (
     <fieldset className={styles.toggle}>
+      {/* Group name for screen readers; the switch has no visible caption. */}
       <legend className="visually-hidden">Colour theme</legend>
       {OPTIONS.map((option) => (
+        // `title` gives mouse users a tooltip; the hidden span is the accessible name.
         <label key={option.value} className={styles.option} title={`${option.label} theme`}>
+          {/* Visually hidden but still focusable; the CSS styles the label from its state. */}
           <input
             type="radio"
             name="theme"

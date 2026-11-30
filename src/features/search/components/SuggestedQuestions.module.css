@@ -1,9 +1,12 @@
+/* Suggested questions (SuggestedQuestions.tsx): a centred, wrapping row of chips. */
+
 .wrapper {
   display: grid;
   gap: var(--space-3);
   justify-items: center;
 }
 
+/* Small upper-case label, like the hero eyebrow. */
 .heading {
   font-size: var(--text-sm);
   font-weight: 600;
@@ -22,6 +25,7 @@
   list-style: none;
 }
 
+/* Pill-shaped button. */
 .chip {
   padding: var(--space-2) var(--space-4);
   border: 1px solid var(--color-border);

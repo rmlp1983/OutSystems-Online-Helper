@@ -1,3 +1,8 @@
+/* Header (Header.tsx): sticky, translucent bar with the brand link and theme switch. */
+
+/* Sticks to the top while scrolling. The background is the page colour at
+   82% opacity (color-mix with transparent), blurred by backdrop-filter, so
+   content scrolling underneath shows through softly. */
 .header {
   position: sticky;
   top: 0;
@@ -7,6 +12,7 @@
   backdrop-filter: saturate(160%) blur(12px);
 }
 
+/* Centred content row, same max width as the page content. */
 .inner {
   display: flex;
   align-items: center;
@@ -17,6 +23,7 @@
   padding: var(--space-3) var(--space-5);
 }
 
+/* The rounded corners shape the focus ring around the brand link. */
 .brand {
   display: inline-flex;
   align-items: center;
@@ -35,6 +42,7 @@
   border-radius: var(--radius-sm);
 }
 
+/* Narrow phones: smaller brand text so it fits next to the theme switch. */
 @media (max-width: 30rem) {
   .brand {
     font-size: var(--text-md);

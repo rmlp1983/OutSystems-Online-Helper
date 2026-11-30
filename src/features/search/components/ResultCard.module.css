@@ -1,3 +1,11 @@
+/* Result card (ResultCard.tsx) for docs, articles and Q&A results. */
+
+/* ---------- Card ---------- */
+
+/* --category-color and --category-soft are local custom properties: articles
+   by default, overridden per data-category below, then used by the badge,
+   the hover colour and the focus border. position: relative anchors the
+   full-card link overlay (.link::after). */
 .card {
   --category-color: var(--color-articles);
   --category-soft: var(--color-articles-soft);
@@ -27,16 +35,21 @@
   --category-soft: var(--color-qa-soft);
 }
 
+/* Slight lift on hover. */
 .card:hover {
   border-color: var(--color-border-strong);
   box-shadow: var(--shadow-md);
   transform: translateY(-2px);
 }
 
+/* Highlights the card while its link has focus. */
 .card:focus-within {
   border-color: var(--category-color);
 }
 
+/* ---------- Header row: badge and site ---------- */
+
+/* min-width: 0 lets the site name shrink and ellipsize inside the flex row. */
 .header {
   display: flex;
   align-items: center;
@@ -56,12 +69,15 @@
   letter-spacing: 0.04em;
 }
 
+/* Long hostnames are cut with an ellipsis on one line. */
 .site {
   overflow: hidden;
   color: var(--color-text-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* ---------- Title link ---------- */
 
 .title {
   font-size: var(--text-lg);
@@ -72,7 +88,10 @@
   text-decoration: none;
 }
 
-/* Make the whole card clickable while keeping a single, real link. */
+/* Make the whole card clickable while keeping a single, real link.
+   The empty pseudo-element is stretched over the positioned .card, so a
+   click anywhere on the card hits the link, while screen readers and the
+   tab order still see one link with the title as its name. */
 .link::after {
   content: '';
   position: absolute;
@@ -84,6 +103,7 @@
   color: var(--category-color);
 }
 
+/* Move the focus ring from the title text to the overlay, so it outlines the whole card. */
 .link:focus-visible {
   outline: none;
 }
@@ -93,6 +113,11 @@
   outline-offset: 2px;
 }
 
+/* ---------- Snippet and metadata ---------- */
+
+/* Limits the snippet to 3 lines with an ellipsis. line-clamp still needs
+   the -webkit- prefixed box model in current browsers; the unprefixed
+   property is the standard one. */
 .snippet {
   display: -webkit-box;
   overflow: hidden;
@@ -103,6 +128,7 @@
   line-clamp: 3;
 }
 
+/* Metadata <dl> laid out as one wrapping row (the <dt> terms are visually hidden). */
 .meta {
   display: flex;
   flex-wrap: wrap;
@@ -116,6 +142,7 @@
   margin: 0;
 }
 
+/* "✓ Answered" status on Stack Overflow questions. */
 .answered {
   color: var(--color-qa);
   font-weight: 600;

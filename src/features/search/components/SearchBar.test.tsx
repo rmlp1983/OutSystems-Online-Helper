@@ -1,3 +1,7 @@
+/**
+ * Tests for SearchBar in isolation (no providers needed): whitespace tidying
+ * on submit, the accessible validation error, and the busy state.
+ */
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -14,6 +18,7 @@ describe('SearchBar', () => {
       '  Reactive   Web lifecycle {Enter}',
     );
 
+    // Whitespace is tidied, but the casing is kept for display.
     expect(onSearch).toHaveBeenCalledWith('Reactive Web lifecycle');
   });
 

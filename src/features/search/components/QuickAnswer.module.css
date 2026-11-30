@@ -1,3 +1,7 @@
+/* Quick answer card (QuickAnswer.tsx): accent-tinted summary above the results. */
+
+/* Accent bar on the left plus a diagonal gradient that fades from the soft
+   accent colour into the surface colour. */
 .card {
   display: grid;
   gap: var(--space-2);
@@ -9,6 +13,7 @@
   box-shadow: var(--shadow-sm);
 }
 
+/* Small upper-case label with the sparkle icon. */
 .heading {
   display: flex;
   align-items: center;
@@ -20,6 +25,7 @@
   letter-spacing: 0.06em;
 }
 
+/* currentColor makes the icon follow the heading colour in both themes. */
 .icon {
   width: 1.1rem;
   height: 1.1rem;
@@ -31,6 +37,7 @@
   line-height: 1.6;
 }
 
+/* "Check the sources" disclaimer. */
 .note {
   color: var(--color-text-muted);
   font-size: var(--text-xs);

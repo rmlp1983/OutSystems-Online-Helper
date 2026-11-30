@@ -1,7 +1,14 @@
+/* Search bar (SearchBar.tsx): one rounded field holding the icon, the input
+   and the Search button, plus the validation error below. */
+
 .form {
   width: 100%;
 }
 
+/* ---------- Field ---------- */
+
+/* The visible "input box" is this wrapper, not the <input>. Extra left
+   padding makes room for the absolutely positioned search icon. */
 .field {
   position: relative;
   display: flex;
@@ -18,6 +25,8 @@
     box-shadow var(--duration-fast) var(--ease);
 }
 
+/* Focus indicator for the whole field (accent border and soft halo) while
+   the input or the button inside has focus. */
 .field:focus-within {
   border-color: var(--color-accent);
   box-shadow:
@@ -36,6 +45,8 @@
   stroke-linecap: round;
 }
 
+/* Borderless input that fills the field. min-width: 0 lets it shrink in
+   the flex row instead of pushing the button out. */
 .input {
   flex: 1;
   min-width: 0;
@@ -45,6 +56,8 @@
   font-size: var(--text-lg);
 }
 
+/* The input's own outline is removed because .field:focus-within above
+   already shows focus around the whole field. */
 .input:focus {
   outline: none;
 }
@@ -53,6 +66,8 @@
   color: var(--color-text-muted);
   opacity: 0.85;
 }
+
+/* ---------- Button ---------- */
 
 .button {
   display: inline-flex;
@@ -72,11 +87,13 @@
   background: var(--color-accent-hover);
 }
 
+/* Disabled only while a search is running, hence the progress cursor. */
 .button:disabled {
   cursor: progress;
   opacity: 0.85;
 }
 
+/* Ring spinner: a circle border with one transparent side, rotated. */
 .spinner {
   width: 1rem;
   height: 1rem;
@@ -86,6 +103,7 @@
   animation: spin 0.7s linear infinite;
 }
 
+/* Validation message below the field. */
 .error {
   margin-top: var(--space-2);
   padding-left: var(--space-2);
@@ -99,6 +117,7 @@
   }
 }
 
+/* Narrow screens: tighter padding and a smaller input font. */
 @media (max-width: 34rem) {
   .field {
     padding-left: 2.6rem;

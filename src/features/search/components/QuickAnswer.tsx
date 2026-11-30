@@ -1,9 +1,18 @@
+/**
+ * The short AI-generated summary (from Tavily) shown above the results, with
+ * a note telling users to verify it against the sources.
+ */
 import styles from './QuickAnswer.module.css';
 
 interface QuickAnswerProps {
+  /** Plain-text summary, already sanitised on the server. */
   answer: string;
 }
 
+/**
+ * Quick-answer card. A labelled `<section>` is a landmark region, so screen
+ * reader users can jump straight to it.
+ */
 export function QuickAnswer({ answer }: QuickAnswerProps) {
   return (
     <section className={styles.card} aria-labelledby="quick-answer-heading">
@@ -13,6 +22,7 @@ export function QuickAnswer({ answer }: QuickAnswerProps) {
         </svg>
         Quick answer
       </h2>
+      {/* Rendered as text, never as HTML. */}
       <p className={styles.answer}>{answer}</p>
       <p className={styles.note}>
         Automatically summarised from web results. Check the sources below before relying on it.

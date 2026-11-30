@@ -1,3 +1,8 @@
+/**
+ * Card for one docs, article or Q&A result: category badge, site, linked
+ * title, snippet and a metadata row. The whole card is clickable through the
+ * title link (see `.link::after` in ResultCard.module.css).
+ */
 import type { SearchResult } from '../../../../shared/search';
 import { ExternalLink } from '../../../components/ExternalLink';
 import { formatMonthYear } from '../../../lib/format';
@@ -14,6 +19,7 @@ export function ResultCard({ result }: ResultCardProps) {
   const meta = CATEGORY_META[result.category];
 
   return (
+    // `data-category` lets the CSS pick the badge colour per category.
     <article className={styles.card} data-category={result.category}>
       <div className={styles.header}>
         <span className={styles.badge}>{meta.singular}</span>
@@ -25,6 +31,8 @@ export function ResultCard({ result }: ResultCardProps) {
         </ExternalLink>
       </h3>
       {result.snippet && <p className={styles.snippet}>{result.snippet}</p>}
+      {/* Metadata as a description list: each value has a visually hidden term
+          (Status, Score, Author, Published) so screen readers announce what it is. */}
       {(date || result.author || result.score !== undefined) && (
         <dl className={styles.meta}>
           {result.isAnswered !== undefined && (

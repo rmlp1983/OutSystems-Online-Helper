@@ -1,3 +1,6 @@
+// Server side: the Vercel Function (api/), server-only code (server/) and the
+// shared contract. Vercel compiles and runs it as native Node ESM, so tsc here
+// only type-checks. Node types only, no DOM.
 {
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.server.tsbuildinfo",
@@ -19,6 +22,7 @@
     "noImplicitOverride": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
+    // No enums or constructor parameter properties (see tsconfig.app.json).
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },

@@ -1,3 +1,5 @@
+/* Footer (Footer.tsx): attribution, disclaimer and the author credit line. */
+
 .footer {
   display: grid;
   gap: var(--space-1);
@@ -10,6 +12,7 @@
   text-align: center;
 }
 
+/* Links stand out from the muted text and turn accent on hover. */
 .footer a {
   color: var(--color-text);
 }
@@ -18,17 +21,22 @@
   color: var(--color-accent);
 }
 
+/* ---------- Author credit ("Made by … with my coworker Claude Code") ---------- */
+
 .credit {
   margin-top: var(--space-3);
   color: var(--color-text);
 }
 
+/* Both names in the accent colour. `.footer .authorLink` (two classes) is
+   needed to outrank `.footer a` above. */
 .credit strong,
 .footer .authorLink {
   color: var(--color-accent);
   font-weight: 700;
 }
 
+/* The author's name is a link, so it is underlined. */
 .footer .authorLink {
   text-decoration: underline;
   text-decoration-thickness: 1px;

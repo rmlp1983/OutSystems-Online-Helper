@@ -1,3 +1,11 @@
+/**
+ * The single page of the app. Without a query it shows the home screen
+ * (hero, suggested questions, category overview); with one it shows a compact
+ * hero and the loading, error or results state.
+ *
+ * The query comes from the URL (`useQueryParam` in `App`), so this component
+ * only renders it and reports new searches through `onSearch`.
+ */
 import { useEffect } from 'react';
 import { QUERY_MIN_LENGTH, normalizeQuery } from '../../../shared/search';
 import { ErrorState } from '../../components/ErrorState';
@@ -12,23 +20,32 @@ import styles from './SearchPage.module.css';
 const APP_TITLE = 'OutSystems Online Helper';
 
 interface SearchPageProps {
+  /** The question as it appears in the URL (user's casing, not normalised). */
   query: string;
+  /** Starts a new search (updates the URL). */
   onSearch: (query: string) => void;
 }
 
+/** Home screen or search results, depending on `query`. */
 export function SearchPage({ query, onSearch }: SearchPageProps) {
   const normalized = normalizeQuery(query);
+  // Same minimum as the server, so a too-short `?q=` shows the home screen
+  // instead of a request that would be rejected.
   const hasQuery = normalized.length >= QUERY_MIN_LENGTH;
   const search = useSearch(query);
 
+  // The tab title names the question, which helps with history and bookmarks.
   useEffect(() => {
     document.title = hasQuery ? `${query} · ${APP_TITLE}` : APP_TITLE;
   }, [hasQuery, query]);
 
   return (
     <>
+      {/* `data-compact` (a CSS hook) shrinks the hero once results are shown;
+          `|| undefined` omits the attribute entirely when false. */}
       <section className={styles.hero} data-compact={hasQuery || undefined}>
         {hasQuery ? (
+          // Keeps one h1 per page for screen-reader navigation without showing it.
           <h1 className="visually-hidden">Results for “{query}”</h1>
         ) : (
           <>
@@ -43,6 +60,9 @@ export function SearchPage({ query, onSearch }: SearchPageProps) {
           </>
         )}
         <div className={styles.searchBar}>
+          {/* `key={query}` remounts the bar whenever the URL query changes
+              (back/forward, suggestion, home link), so its text resets to the
+              new `initialValue` without syncing state in an effect. */}
           <SearchBar
             key={query}
             initialValue={query}
@@ -53,6 +73,7 @@ export function SearchPage({ query, onSearch }: SearchPageProps) {
       </section>
 
       <div className={styles.content}>
+        {/* Exactly one state: home, loading (no data yet), error or results. */}
         {!hasQuery ? (
           <div className={styles.intro}>
             <SuggestedQuestions onSelect={onSearch} />
@@ -70,6 +91,8 @@ export function SearchPage({ query, onSearch }: SearchPageProps) {
         ) : search.isError ? (
           <ErrorState message={search.error.message} onRetry={() => void search.refetch()} />
         ) : (
+          // Keyed by the normalised query, so the selected tab resets for each
+          // new search but not when only the casing in the URL changes.
           <SearchResults key={normalized} data={search.data} />
         )}
       </div>

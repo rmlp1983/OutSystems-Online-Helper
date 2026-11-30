@@ -1,7 +1,12 @@
+/* Results view (SearchResults.tsx): category sections on the "All" tab and
+   the responsive card grids. */
+
 .wrapper {
   display: grid;
   gap: var(--space-5);
 }
+
+/* ---------- "All" tab sections ---------- */
 
 .sections {
   display: grid;
@@ -13,6 +18,8 @@
   gap: var(--space-4);
 }
 
+/* Heading and description on the left, "See all" button on the right,
+   aligned to the bottom of the text. */
 .sectionHeader {
   display: flex;
   align-items: flex-end;
@@ -29,6 +36,7 @@
   font-size: var(--text-sm);
 }
 
+/* Text-style button that gets a soft background on hover. */
 .seeAll {
   flex-shrink: 0;
   padding: var(--space-2) var(--space-3);
@@ -45,6 +53,9 @@
   background: var(--color-accent-soft);
 }
 
+/* ---------- Card grids ---------- */
+
+/* Unstyled lists laid out as grids. */
 .grid,
 .videoGrid {
   display: grid;
@@ -54,6 +65,8 @@
   list-style: none;
 }
 
+/* As many columns as fit, with no media queries; min(100%, …) prevents
+   overflow on very narrow screens. Video cards are narrower. */
 .grid {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
 }
@@ -62,6 +75,8 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
 }
 
+/* Each <li> is a grid so the card inside stretches to the row height,
+   giving cards in one row equal heights. */
 .grid > li,
 .videoGrid > li {
   display: grid;

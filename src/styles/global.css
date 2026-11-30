@@ -1,11 +1,20 @@
+/*
+ * Global styles, imported once from main.tsx: design tokens, a small reset,
+ * base typography, the shared focus ring, the .visually-hidden utility and
+ * reduced-motion support. Everything component-specific lives in CSS Modules.
+ */
 @import './tokens.css';
 
+/* ---------- Reset ---------- */
+
+/* Width and height include padding and border, which makes layout predictable. */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
+/* Stop mobile browsers from inflating text sizes on rotation. */
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -18,15 +27,20 @@ body {
   font-size: var(--text-md);
   line-height: 1.55;
   color: var(--color-text);
+  /* Two layers: the accent glow on top, the flat background colour beneath. */
   background:
     var(--color-bg-gradient) no-repeat,
     var(--color-bg);
   -webkit-font-smoothing: antialiased;
+  /* Smooth colour change when the theme switches. */
   transition:
     background-color var(--duration-base) var(--ease),
     color var(--duration-base) var(--ease);
 }
 
+/* ---------- Base typography ---------- */
+
+/* Spacing comes from layout gaps in the components, not from default margins. */
 h1,
 h2,
 h3,
@@ -50,17 +64,24 @@ img {
   max-width: 100%;
 }
 
+/* Form controls don't inherit fonts and colours by default. */
 button,
 input {
   font: inherit;
   color: inherit;
 }
 
+/* ---------- Accessibility ---------- */
+
+/* One visible focus ring for every control. :focus-visible shows it for
+   keyboard focus but not for mouse clicks. */
 :focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
+/* Hides content visually but keeps it available to screen readers (unlike
+   display: none). Used for labels, the tab hint on external links, etc. */
 .visually-hidden {
   position: absolute !important;
   width: 1px;
@@ -73,6 +94,9 @@ input {
   border: 0;
 }
 
+/* Respect the OS "reduce motion" setting: effectively disable animations
+   and transitions everywhere (0.01ms rather than 0, so animation and
+   transition end events still fire). */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

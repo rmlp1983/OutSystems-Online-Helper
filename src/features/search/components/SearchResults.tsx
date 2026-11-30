@@ -1,3 +1,8 @@
+/**
+ * Results view for one search: source status notice, quick answer, then the
+ * results grouped into tabs. The "All" tab shows a short preview per category
+ * with a "See all" button; each category tab shows its full list.
+ */
 import { useMemo, useState } from 'react';
 import type { Category, SearchResponse, SearchResult } from '../../../../shared/search';
 import { EmptyState } from '../../../components/EmptyState';
@@ -9,17 +14,20 @@ import { SourceStatusNotice } from './SourceStatusNotice';
 import { VideoCard } from './VideoCard';
 import styles from './SearchResults.module.css';
 
+/** "all" plus one tab per category. */
 type TabId = 'all' | Category;
 
 /** How many results each category shows on the "All" tab before "See all". */
 const PREVIEW_COUNT = 4;
 
+/** Splits results by category, keeping the server's order within each group. */
 function groupByCategory(results: SearchResult[]): Record<Category, SearchResult[]> {
   const groups: Record<Category, SearchResult[]> = { docs: [], videos: [], articles: [], qa: [] };
   for (const result of results) groups[result.category].push(result);
   return groups;
 }
 
+/** A list of result cards; videos use their own card and a wider grid. */
 function ResultGrid({ results, category }: { results: SearchResult[]; category: Category }) {
   const isVideo = category === 'videos';
   return (
@@ -34,10 +42,14 @@ function ResultGrid({ results, category }: { results: SearchResult[]; category: 
 }
 
 interface SearchResultsProps {
+  /** A successful API response. */
   data: SearchResponse;
 }
 
-/** Remount with `key={query}` so the selected tab resets for each new search. */
+/**
+ * Remount with `key={query}` so the selected tab resets for each new search.
+ * (SearchPage keys it by the normalised query.)
+ */
 export function SearchResults({ data }: SearchResultsProps) {
   const [selected, setSelected] = useState<TabId>('all');
   const groups = useMemo(() => groupByCategory(data.results), [data.results]);
@@ -55,6 +67,7 @@ export function SearchResults({ data }: SearchResultsProps) {
 
   return (
     <div className={styles.wrapper}>
+      {/* Shown first, so users know when a source is missing before reading the results. */}
       <SourceStatusNotice sources={data.sources} />
       {data.answer && <QuickAnswer answer={data.answer} />}
 
@@ -66,6 +79,7 @@ export function SearchResults({ data }: SearchResultsProps) {
       ) : (
         <ResultTabs tabs={tabs} selected={selected} onSelect={setSelected}>
           {selected === 'all' ? (
+            // One section per non-empty category, each with a preview of its results.
             <div className={styles.sections}>
               {CATEGORY_ORDER.filter((category) => groups[category].length > 0).map((category) => {
                 const items = groups[category];
@@ -83,6 +97,7 @@ export function SearchResults({ data }: SearchResultsProps) {
                         </h2>
                         <p className={styles.sectionDescription}>{meta.description}</p>
                       </div>
+                      {/* Switches to the category's tab instead of expanding in place. */}
                       {items.length > PREVIEW_COUNT && (
                         <button
                           type="button"

@@ -1,3 +1,6 @@
+/* App shell layout (App.tsx): full-height column and the skip link. */
+
+/* Column layout where <main> grows, so the footer sits at the bottom on short pages. */
 .layout {
   display: flex;
   flex-direction: column;
@@ -8,6 +11,8 @@
   flex: 1;
 }
 
+/* Skip link: moved off-screen until it receives keyboard focus, then slides
+   into view. Kept in the layout (not display: none) so it stays focusable. */
 .skipLink {
   position: absolute;
   top: var(--space-2);

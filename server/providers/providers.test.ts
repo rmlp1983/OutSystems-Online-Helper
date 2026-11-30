@@ -1,4 +1,9 @@
 // @vitest-environment node
+/**
+ * Tests for the three providers. Each gets a mocked `fetchFn` (see
+ * server/test/helpers.ts), so the tests check the outgoing request and the
+ * mapping of canned upstream replies without calling any real API.
+ */
 import { describe, expect, it } from 'vitest';
 import { ProviderError } from '../errors.js';
 import { jsonResponse, mockFetch, providerContext } from '../test/helpers.js';
@@ -6,6 +11,8 @@ import { stackExchangeProvider } from './stackExchange.js';
 import { tavilyProvider } from './tavily.js';
 import { youtubeProvider } from './youtube.js';
 
+// Request shape (auth header, query context), result sanitising and
+// categorising, quota mapping, and disabling without a key.
 describe('tavilyProvider', () => {
   it('sends an authenticated request and classifies results', async () => {
     const fetchFn = mockFetch(
@@ -18,6 +25,7 @@ describe('tavilyProvider', () => {
             content: 'Use aggregates to fetch data.',
           },
           { title: 'Blog', url: 'https://medium.com/x/outsystems', content: 'An article.' },
+          // Must be dropped: not an http(s) URL.
           { title: 'Bad link', url: 'javascript:alert(1)', content: 'nope' },
         ],
       }),
@@ -59,6 +67,8 @@ describe('tavilyProvider', () => {
   });
 });
 
+// Mapping of video items, the i.ytimg.com-only thumbnail rule (CSP) and
+// dropping items without a video id.
 describe('youtubeProvider', () => {
   it('maps videos and keeps only trusted thumbnails', async () => {
     const fetchFn = mockFetch(
@@ -101,6 +111,8 @@ describe('youtubeProvider', () => {
   });
 });
 
+// Keyless requests tagged "outsystems", mapping of questions (HTML body,
+// Unix timestamps) and detection of throttling replies.
 describe('stackExchangeProvider', () => {
   it('maps questions and works without a key', async () => {
     const fetchFn = mockFetch(
@@ -120,6 +132,7 @@ describe('stackExchangeProvider', () => {
       }),
     );
 
+    // A config with no API keys at all, to prove the source works keyless.
     const { results } = await stackExchangeProvider.search(
       'aggregate',
       providerContext(fetchFn, { providerTimeoutMs: 1000 }),
@@ -139,11 +152,43 @@ describe('stackExchangeProvider', () => {
   });
 
   it('detects throttling', async () => {
+    // Stack Exchange signals throttling with HTTP 400 and error_id 502.
     const fetchFn = mockFetch(
       jsonResponse({ error_id: 502, error_name: 'throttle_violation' }, 400),
     );
     const promise = stackExchangeProvider.search('x', providerContext(fetchFn));
     await expect(promise).rejects.toBeInstanceOf(ProviderError);
     await expect(promise).rejects.toMatchObject({ state: 'rate_limited' });
+  });
+});
+
+// Error mapping: YouTube uses HTTP 403 both for exhausted quota and for
+// configuration problems, so the error reason decides which one users see.
+describe('youtubeProvider errors', () => {
+  const youtubeError = (reason: string) =>
+    jsonResponse({ error: { code: 403, errors: [{ reason }] } }, 403);
+
+  it('reports quotaExceeded as rate limited', async () => {
+    const fetchFn = mockFetch(youtubeError('quotaExceeded'));
+    await expect(youtubeProvider.search('x', providerContext(fetchFn))).rejects.toMatchObject({
+      state: 'rate_limited',
+    });
+  });
+
+  it.each(['accessNotConfigured', 'forbidden', 'ipRefererBlocked'])(
+    'reports %s as a configuration error, not a quota problem',
+    async (reason) => {
+      const fetchFn = mockFetch(youtubeError(reason));
+      const promise = youtubeProvider.search('x', providerContext(fetchFn));
+      await expect(promise).rejects.toMatchObject({ state: 'error' });
+      await expect(promise).rejects.toThrow(/API key/);
+    },
+  );
+
+  it('treats a 403 without a JSON body as a configuration error', async () => {
+    const fetchFn = mockFetch(new Response('Forbidden', { status: 403 }));
+    await expect(youtubeProvider.search('x', providerContext(fetchFn))).rejects.toMatchObject({
+      state: 'error',
+    });
   });
 });

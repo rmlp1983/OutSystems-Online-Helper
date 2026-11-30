@@ -1,3 +1,6 @@
+/* Shared styles for EmptyState and ErrorState: a centred message box. */
+
+/* Dashed border marks it as a placeholder rather than a result card. */
 .box {
   display: grid;
   gap: var(--space-2);
@@ -9,6 +12,7 @@
   text-align: center;
 }
 
+/* Outline-style SVG icon: stroked, not filled. */
 .icon {
   width: 2.5rem;
   height: 2.5rem;
@@ -19,6 +23,7 @@
   stroke-linecap: round;
 }
 
+/* Error variant of the icon (ErrorState). */
 .danger {
   stroke: var(--color-danger-text);
 }
@@ -27,11 +32,13 @@
   font-size: var(--text-lg);
 }
 
+/* Limited line length for readability. */
 .message {
   max-width: 32rem;
   color: var(--color-text-muted);
 }
 
+/* "Try again" button (ErrorState). */
 .button {
   margin-top: var(--space-3);
   padding: var(--space-2) var(--space-5);

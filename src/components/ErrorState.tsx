@@ -1,10 +1,20 @@
+/**
+ * Error message for a failed search, with an optional retry button. Shares
+ * its styles with `EmptyState` (StateMessage.module.css).
+ */
 import styles from './StateMessage.module.css';
 
 interface ErrorStateProps {
+  /** User-facing message, for example the `ApiError` message from the server. */
   message: string;
+  /** When given, a "Try again" button calls it. */
   onRetry?: () => void;
 }
 
+/**
+ * Error box. `role="alert"` makes screen readers announce it as soon as it
+ * appears, without moving focus.
+ */
 export function ErrorState({ message, onRetry }: ErrorStateProps) {
   return (
     <div className={styles.box} role="alert">

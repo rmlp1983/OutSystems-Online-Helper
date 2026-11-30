@@ -1,3 +1,10 @@
+/**
+ * Tavily provider: general web search for documentation, articles and forum
+ * threads, plus the short "quick answer" shown above the results.
+ *
+ * Free tier: 1,000 credits a month; a basic search costs 1 credit. Requires
+ * `TAVILY_API_KEY`; without it the source reports `disabled`.
+ */
 import type { SearchResult } from '../../shared/search.js';
 import { classifyUrl } from '../classify.js';
 import { providerHttpError } from '../errors.js';
@@ -6,6 +13,7 @@ import { withOutSystemsContext, type SearchProvider } from './types.js';
 
 const ENDPOINT = 'https://api.tavily.com/search';
 
+/** The subset of a Tavily result that the app uses. Every field is optional: upstream data is untrusted. */
 interface TavilyResult {
   title?: string;
   url?: string;
@@ -13,6 +21,7 @@ interface TavilyResult {
   published_date?: string;
 }
 
+/** The subset of the Tavily search response that the app uses. */
 interface TavilyResponse {
   answer?: string | null;
   results?: TavilyResult[];
@@ -25,6 +34,11 @@ export const tavilyProvider: SearchProvider = {
 
   isEnabled: (config) => Boolean(config.tavilyApiKey),
 
+  /**
+   * Sends one POST search. Throws a `ProviderError` for non-2xx replies
+   * (see `providerHttpError`). Results with a missing or non-http(s) URL are
+   * dropped; the rest are categorised by URL.
+   */
   async search(query, { config, signal, fetchFn }) {
     const response = await fetchFn(ENDPOINT, {
       method: 'POST',
@@ -33,6 +47,8 @@ export const tavilyProvider: SearchProvider = {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${config.tavilyApiKey ?? ''}`,
       },
+      // `basic` depth keeps each call at 1 credit; `include_answer` asks for
+      // the short summary shown as the quick answer.
       body: JSON.stringify({
         query: withOutSystemsContext(query),
         search_depth: 'basic',
@@ -50,6 +66,7 @@ export const tavilyProvider: SearchProvider = {
         Boolean(item.url && isSafeHttpUrl(item.url)),
       )
       .map((item, index) => ({
+        // Tavily has no stable result id; the index is unique within one response.
         id: `tavily-${index}`,
         title: toSnippet(item.title, 160) || hostnameOf(item.url),
         url: item.url,
@@ -60,6 +77,7 @@ export const tavilyProvider: SearchProvider = {
         publishedAt: item.published_date || undefined,
       }));
 
+    // The answer may contain markdown; toSnippet turns it into plain text.
     const answer = data.answer ? toSnippet(data.answer, 800) : undefined;
     return { results, answer };
   },

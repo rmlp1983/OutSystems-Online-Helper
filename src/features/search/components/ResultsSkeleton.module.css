@@ -1,8 +1,12 @@
+/* Loading skeleton (ResultsSkeleton.tsx): grey placeholder blocks with a
+   shimmer, laid out like the quick answer and the result grid. */
+
 .wrapper {
   display: grid;
   gap: var(--space-5);
 }
 
+/* Placeholder boxes for the quick answer and each card. */
 .answer,
 .card {
   display: grid;
@@ -13,12 +17,18 @@
   background: var(--color-surface);
 }
 
+/* Same column sizing idea as the real result grid. */
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
   gap: var(--space-4);
 }
 
+/* ---------- Text lines ---------- */
+
+/* Shimmer: a gradient twice as wide as the line (background-size: 200%),
+   slid across by animating background-position. Under
+   prefers-reduced-motion, global.css cuts the animation to near zero. */
 .line,
 .lineLarge {
   display: block;
@@ -35,10 +45,12 @@
   animation: shimmer 1.4s ease-in-out infinite;
 }
 
+/* Taller line standing in for a title. */
 .lineLarge {
   height: 1.2rem;
 }
 
+/* Width modifiers so the lines look like ragged text. */
 .short {
   width: 33%;
 }

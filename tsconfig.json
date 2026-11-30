@@ -1,3 +1,8 @@
+// Solution-style root config: compiles nothing itself and only references the
+// three projects, so `tsc -b` type-checks them all:
+//   tsconfig.app.json    browser code (src) + shared contract, bundler resolution
+//   tsconfig.server.json Vercel Function + server code + shared contract, Node ESM
+//   tsconfig.node.json   vite.config.ts
 {
   "files": [],
   "references": [

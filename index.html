@@ -1,20 +1,30 @@
 <!doctype html>
+<!--
+  Single HTML entry point, processed by Vite. The strict CSP (vercel.json)
+  allows no inline <script> or style, so every script here is an external file.
+-->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Default title; SearchPage adds the current question to it. -->
     <title>OutSystems Online Helper</title>
     <meta
       name="description"
       content="Ask any OutSystems question and get documentation, videos, articles and Stack Overflow answers from across the web."
     />
+    <!-- Both themes are supported; the browser chrome colour follows the OS
+         setting and matches --color-bg in src/styles/tokens.css. -->
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0e1015" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Deliberately blocking (no defer/async): it sets data-theme before the
+         first paint, so there is no flash of the wrong theme. -->
     <script src="/theme-init.js"></script>
   </head>
   <body>
+    <!-- React mounts here (src/main.tsx). -->
     <div id="root"></div>
     <noscript>This app needs JavaScript to search the web for OutSystems help.</noscript>
     <script type="module" src="/src/main.tsx"></script>

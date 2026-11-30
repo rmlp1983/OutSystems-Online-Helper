@@ -1,5 +1,6 @@
 # Keep LF everywhere so Prettier's format check passes on Windows and in CI.
 * text=auto eol=lf
+# Binary assets: no line-ending conversion or text diffs.
 *.png binary
 *.jpg binary
 *.ico binary

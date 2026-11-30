@@ -1,3 +1,6 @@
+/* Source status notice (SourceStatusNotice.tsx): a warning-coloured box
+   listing sources missing from the results. */
+
 .notice {
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--color-warning-border);

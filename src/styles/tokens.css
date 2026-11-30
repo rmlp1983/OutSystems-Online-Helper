@@ -1,10 +1,21 @@
 /* Design tokens. Components use only these variables, never raw colours. */
 
+/*
+ * Imported once through global.css. Theme-independent tokens (type, spacing,
+ * radii, motion) live in the first :root block; colours and shadows are
+ * defined per theme below. The active theme is the `data-theme` attribute on
+ * <html>, set by public/theme-init.js before first paint and then kept in
+ * sync by ThemeProvider.
+ */
+
+/* ---------- Theme-independent tokens ---------- */
 :root {
+  /* System font stacks: no web fonts to download (and none to allow in the CSP). */
   --font-sans:
     ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
 
+  /* Spacing scale (rem, so it follows the user's font size). */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -19,6 +30,7 @@
   --radius-lg: 16px;
   --radius-pill: 999px;
 
+  /* Type scale. The largest size is fluid: it grows with the viewport between the clamp bounds. */
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-md: 1rem;
@@ -26,16 +38,25 @@
   --text-xl: 1.375rem;
   --text-2xl: clamp(1.75rem, 1.2rem + 2.4vw, 2.75rem);
 
+  /* Layout and motion. Durations are cut to near zero under prefers-reduced-motion (global.css). */
   --content-width: 72rem;
   --duration-fast: 120ms;
   --duration-base: 200ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
 }
 
+/*
+ * ---------- Light theme (also the default) ----------
+ * `:root` makes light the fallback when no data-theme is set. Both selectors
+ * have the same specificity as [data-theme='dark'], so the dark block, which
+ * comes later, wins when <html data-theme="dark">.
+ */
 :root,
 [data-theme='light'] {
+  /* Tells the browser which native UI (scrollbars, form controls) to use. */
   color-scheme: light;
   --color-bg: #f6f7f9;
+  /* Soft accent glow at the top of the page, layered over --color-bg in global.css. */
   --color-bg-gradient: radial-gradient(
     60rem 28rem at 50% -8rem,
     rgb(208 52 44 / 0.1),
@@ -59,6 +80,7 @@
   --color-danger-text: #a52822;
   --color-skeleton: #e7e9ee;
 
+  /* Category colours (badges, home-screen features): a strong and a soft variant each. */
   --color-docs: #1d5fd1;
   --color-docs-soft: #e7effc;
   --color-videos: #c1312a;
@@ -73,6 +95,12 @@
   --shadow-lg: 0 12px 32px rgb(16 24 40 / 0.12);
 }
 
+/*
+ * ---------- Dark theme ----------
+ * Same token names with dark values. Accents are lighter and "soft" colours
+ * darker, to keep readable contrast on dark surfaces; shadows are stronger
+ * because dark backgrounds hide them.
+ */
 [data-theme='dark'] {
   color-scheme: dark;
   --color-bg: #0e1015;

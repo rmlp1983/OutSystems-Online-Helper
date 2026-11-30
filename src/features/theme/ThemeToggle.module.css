@@ -1,3 +1,7 @@
+/* Theme switch (ThemeToggle.tsx): a pill-shaped segmented control made of
+   three labelled radio buttons whose inputs are visually hidden. */
+
+/* The fieldset itself, reset (margin) and styled as the pill track. */
 .toggle {
   display: inline-flex;
   gap: 2px;
@@ -8,6 +12,7 @@
   background: var(--color-surface-sunken);
 }
 
+/* Each <label> is one round segment showing the icon. */
 .option {
   display: grid;
   place-items: center;
@@ -25,17 +30,21 @@
   color: var(--color-text);
 }
 
+/* :has() styles the label from the state of its hidden radio, so no extra
+   class or JavaScript is needed: the checked option looks raised... */
 .option:has(input:checked) {
   background: var(--color-surface-raised);
   color: var(--color-accent);
   box-shadow: var(--shadow-sm);
 }
 
+/* ...and keyboard focus on the hidden input shows a ring on its label. */
 .option:has(input:focus-visible) {
   outline: 2px solid var(--color-focus);
   outline-offset: 1px;
 }
 
+/* Stroked icon that follows the label's colour. */
 .icon {
   width: 1.05rem;
   height: 1.05rem;

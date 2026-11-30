@@ -1,8 +1,17 @@
+/* Result tabs (ResultTabs.tsx): tab list with counts, and the tab panel.
+   Selected-state styles key off aria-selected, so the visual state can't
+   drift from what assistive technology is told. */
+
 .wrapper {
   display: grid;
   gap: var(--space-5);
 }
 
+/* ---------- Tab list ---------- */
+
+/* Scrolls sideways on narrow screens instead of wrapping; the scrollbar is
+   hidden (scrollbar-width: none) to keep the bar clean. padding-bottom
+   leaves room for the selected tab's underline, which overlaps the border. */
 .tablist {
   display: flex;
   gap: var(--space-1);
@@ -12,6 +21,7 @@
   scrollbar-width: none;
 }
 
+/* flex-shrink: 0 keeps tabs at their natural width so the list scrolls. */
 .tab {
   position: relative;
   display: inline-flex;
@@ -36,6 +46,7 @@
   color: var(--color-text);
 }
 
+/* Accent underline for the selected tab, drawn over the list's bottom border. */
 .tab[aria-selected='true']::after {
   content: '';
   position: absolute;
@@ -47,6 +58,8 @@
   background: var(--color-accent);
 }
 
+/* Count pill. tabular-nums keeps digits the same width, so pills don't
+   change size as counts change. */
 .count {
   min-width: 1.5rem;
   padding: 0 var(--space-2);
@@ -63,6 +76,9 @@
   color: var(--color-accent);
 }
 
+/* ---------- Panel ---------- */
+
+/* Extra space between the panel and its focus ring, if the panel is focused. */
 .panel:focus-visible {
   outline-offset: 6px;
 }

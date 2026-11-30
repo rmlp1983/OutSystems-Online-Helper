@@ -1,7 +1,9 @@
 // @vitest-environment node
+/** Unit tests for query validation and normalisation (server/validation.ts). */
 import { describe, expect, it } from 'vitest';
 import { validateQuery } from './validation.js';
 
+// Normalisation of valid input, and rejection of too-short and too-long input.
 describe('validateQuery', () => {
   it('normalises valid queries', () => {
     expect(validateQuery('  How   do Aggregates WORK ')).toEqual({

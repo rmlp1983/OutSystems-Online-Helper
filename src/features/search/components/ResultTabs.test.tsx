@@ -1,3 +1,8 @@
+/**
+ * Tests for the WAI-ARIA tabs pattern in ResultTabs: click selection,
+ * tab/panel linking, and the keyboard model (arrows with wrap-around,
+ * Home/End, roving tabindex).
+ */
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
@@ -10,6 +15,7 @@ const TABS = [
   { id: 'qa', label: 'Q&A', count: 1 },
 ] as const;
 
+/** ResultTabs is controlled, so the tests render it with real selection state. */
 function Harness() {
   const [selected, setSelected] = useState<(typeof TABS)[number]['id']>('all');
   return (
@@ -30,10 +36,18 @@ describe('ResultTabs', () => {
     expect(screen.getByRole('tabpanel', { name: /docs/i })).toHaveTextContent('Panel: docs');
   });
 
+  it('gives each tab an accessible name with a correctly pluralised count', () => {
+    render(<Harness />);
+    expect(screen.getByRole('tab', { name: 'All, 3 results' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Docs, 2 results' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Q&A, 1 result' })).toBeInTheDocument();
+  });
+
   it('supports arrow, Home and End keys with roving focus', async () => {
     const user = userEvent.setup();
     render(<Harness />);
 
+    // Tab lands on the selected tab only.
     await user.tab();
     expect(screen.getByRole('tab', { name: /all/i })).toHaveFocus();
 
@@ -43,9 +57,11 @@ describe('ResultTabs', () => {
     await user.keyboard('{End}');
     expect(screen.getByRole('tab', { name: /q&a/i })).toHaveFocus();
 
+    // Wraps from the last tab to the first...
     await user.keyboard('{ArrowRight}');
     expect(screen.getByRole('tab', { name: /all/i })).toHaveFocus();
 
+    // ...and from the first back to the last.
     await user.keyboard('{ArrowLeft}');
     expect(screen.getByRole('tab', { name: /q&a/i })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tab', { name: /all/i })).toHaveAttribute('tabindex', '-1');

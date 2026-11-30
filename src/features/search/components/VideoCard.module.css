@@ -1,3 +1,10 @@
+/* Video card (VideoCard.tsx): 16:9 thumbnail with a play badge, then the
+   title and channel/date. The whole card is clickable through the title link. */
+
+/* ---------- Card ---------- */
+
+/* position: relative anchors the full-card link overlay (.link::after);
+   overflow: hidden clips the thumbnail to the rounded corners. */
 .card {
   position: relative;
   display: flex;
@@ -19,12 +26,17 @@
   transform: translateY(-2px);
 }
 
+/* ---------- Thumbnail ---------- */
+
+/* aspect-ratio reserves the 16:9 space before the image loads (no layout
+   shift); the sunken background shows while loading or with no thumbnail. */
 .thumbnail {
   position: relative;
   aspect-ratio: 16 / 9;
   background: var(--color-surface-sunken);
 }
 
+/* object-fit: cover fills the frame without distorting the image. */
 .thumbnail img,
 .placeholder {
   width: 100%;
@@ -32,6 +44,7 @@
   object-fit: cover;
 }
 
+/* Play badge centred over the thumbnail. */
 .play {
   position: absolute;
   inset: 0;
@@ -41,6 +54,7 @@
   transition: opacity var(--duration-fast) var(--ease);
 }
 
+/* Fixed white-on-dark colours: the badge sits on a photo, not on a themed surface. */
 .play svg {
   width: 3rem;
   height: 3rem;
@@ -50,9 +64,12 @@
   fill: #fff;
 }
 
+/* The badge takes the video category colour on hover. */
 .card:hover .play svg {
   background: var(--color-videos);
 }
+
+/* ---------- Body ---------- */
 
 .body {
   display: grid;
@@ -60,6 +77,8 @@
   padding: var(--space-3) var(--space-4) var(--space-4);
 }
 
+/* Limits long titles to 2 lines with an ellipsis (prefixed box model plus
+   the standard line-clamp property). */
 .title {
   display: -webkit-box;
   overflow: hidden;
@@ -74,12 +93,16 @@
   text-decoration: none;
 }
 
+/* Full-card click target: the empty pseudo-element covers the positioned
+   .card, while there is still only one real link (the title). */
 .link::after {
   content: '';
   position: absolute;
   inset: 0;
 }
 
+/* Focus ring drawn on the overlay, around the whole card. The negative
+   offset keeps it inside, because .card clips overflow. */
 .link:focus-visible {
   outline: none;
 }
