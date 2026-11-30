@@ -17,3 +17,25 @@
 .footer a:hover {
   color: var(--color-accent);
 }
+
+.credit {
+  margin-top: var(--space-3);
+  color: var(--color-text);
+}
+
+.credit strong,
+.footer .authorLink {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.footer .authorLink {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.footer .authorLink:hover {
+  color: var(--color-accent-hover);
+  text-decoration-thickness: 2px;
+}

@@ -71,6 +71,7 @@ Free limits (checked Nov 2026): Tavily 1,000 credits/month with no card; YouTube
 - **Line endings:** `.gitattributes` forces LF, because Prettier checks LF in CI.
 - **Accessibility is a requirement:** keep the WAI-ARIA tabs pattern (`ResultTabs`: arrow keys, Home and End, roving tabindex), labelled controls, `ExternalLink` for outbound links (`noopener noreferrer`), visible focus, and support for `prefers-reduced-motion`.
 - **Branding:** the app is an independent community tool. Don't use the OutSystems logo, and keep the "not affiliated" footer disclaimer.
+- **Author credit (owner's exact wording, keep it):** the last footer line in `src/components/Footer.tsx` reads "Made by **Ricardo Pereira** with my coworker **Claude Code**". The name links to the owner's LinkedIn profile, `https://www.linkedin.com/in/ricardo-pereira-03385914a/` (constant `AUTHOR_PROFILE_URL`, opened through `ExternalLink`). Don't add titles such as "MVP"; the owner asked for that to be removed. Styling: `.credit` and `.authorLink` in `Footer.module.css`, accent colour, underlined link.
 
 ## Environment variables
 
@@ -94,7 +95,7 @@ If a key is missing, that source reports `disabled`; the app still works.
 
 ## Status (2026-11-30)
 
-- Done: full app, 49 passing tests, CI green on GitHub, `vercel.json` with security headers, README.
+- Done: full app, 49 passing tests, CI green on GitHub, `vercel.json` with security headers, README, author credit in the footer with a LinkedIn link.
 - Checked locally: the dev server returned live Stack Overflow results with no keys; Tavily and YouTube showed as `disabled`.
 - **Pending (owner):** create the Tavily and YouTube keys, import the repo in Vercel, add the env vars, deploy. The first Vercel deploy is the first test of the function on the Vercel runtime; check `/api/search?q=aggregates` afterwards.
 - Known follow-up: CI warns that `actions/checkout@v4` and `actions/setup-node@v4` target the deprecated Node 20. Bump them to the current major versions.
