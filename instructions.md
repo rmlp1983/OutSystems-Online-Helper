@@ -99,7 +99,6 @@ From now on, every push to `main` on GitHub updates the live site automatically.
 
 - **More Stack Overflow searches:** register a free app at https://stackapps.com/apps/oauth/register and add its key as `STACKEXCHANGE_KEY` in Vercel (and `.env.local`). This raises the limit from 300 to 10,000 requests a day.
 - **Your own domain:** in Vercel, open **Settings → Domains** and add a domain you own.
-- **Update the GitHub Actions versions:** CI warns that `actions/checkout@v4` and `actions/setup-node@v4` use Node 20, which is being retired. Ask Claude Code to update them.
 - **Share it:** post the Vercel link on LinkedIn and in the OutSystems community.
 
 ---

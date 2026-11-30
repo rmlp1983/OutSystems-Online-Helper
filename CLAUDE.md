@@ -98,4 +98,4 @@ If a key is missing, that source reports `disabled`; the app still works.
 - Done: full app, 49 passing tests, CI green on GitHub, `vercel.json` with security headers, README, author credit in the footer with a LinkedIn link.
 - Checked locally: the dev server returned live Stack Overflow results with no keys; Tavily and YouTube showed as `disabled`.
 - **Pending (owner):** create the Tavily and YouTube keys, import the repo in Vercel, add the env vars, deploy. The first Vercel deploy is the first test of the function on the Vercel runtime; check `/api/search?q=aggregates` afterwards.
-- Known follow-up: CI warns that `actions/checkout@v4` and `actions/setup-node@v4` target the deprecated Node 20. Bump them to the current major versions.
+- CI uses `actions/checkout@v7` and `actions/setup-node@v7` (Node 24 runtime). They were bumped from v4 to clear the Node 20 deprecation warning.
