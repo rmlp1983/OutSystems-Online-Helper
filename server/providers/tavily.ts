@@ -13,6 +13,39 @@ import { withOutSystemsContext, type SearchProvider } from './types.js';
 
 const ENDPOINT = 'https://api.tavily.com/search';
 
+/**
+ * Sites that rank for "OutSystems" but never help with a how-to question:
+ * company directories and contact-lookup pages about OutSystems the business,
+ * and job boards. Sent to Tavily as `exclude_domains` (no extra credit cost),
+ * so their result slots go to useful pages, and also filtered out here in case
+ * one slips through. Subdomains are excluded too.
+ */
+export const EXCLUDED_DOMAINS: readonly string[] = [
+  'zoominfo.com',
+  'rocketreach.co',
+  'apollo.io',
+  'signalhire.com',
+  'contactout.com',
+  'lusha.com',
+  'leadiq.com',
+  'crunchbase.com',
+  'cbinsights.com',
+  'pitchbook.com',
+  'dnb.com',
+  'craft.co',
+  'owler.com',
+  // Tavily's own "knowledge" company-profile pages.
+  'tavily.com',
+  'glassdoor.com',
+  'indeed.com',
+];
+
+/** True when `url`'s host is an excluded domain or one of its subdomains. */
+function isExcludedSite(url: string): boolean {
+  const host = new URL(url).hostname.toLowerCase();
+  return EXCLUDED_DOMAINS.some((domain) => host === domain || host.endsWith(`.${domain}`));
+}
+
 /** The subset of a Tavily result that the app uses. Every field is optional: upstream data is untrusted. */
 interface TavilyResult {
   title?: string;
@@ -36,8 +69,8 @@ export const tavilyProvider: SearchProvider = {
 
   /**
    * Sends one POST search. Throws a `ProviderError` for non-2xx replies
-   * (see `providerHttpError`). Results with a missing or non-http(s) URL are
-   * dropped; the rest are categorised by URL.
+   * (see `providerHttpError`). Results with a missing or non-http(s) URL, or
+   * from an excluded site, are dropped; the rest are categorised by URL.
    */
   async search(query, { config, signal, fetchFn }) {
     const response = await fetchFn(ENDPOINT, {
@@ -54,6 +87,7 @@ export const tavilyProvider: SearchProvider = {
         search_depth: 'basic',
         max_results: 12,
         include_answer: 'basic',
+        exclude_domains: EXCLUDED_DOMAINS,
       }),
     });
 
@@ -63,7 +97,7 @@ export const tavilyProvider: SearchProvider = {
 
     const results: SearchResult[] = (data.results ?? [])
       .filter((item): item is TavilyResult & { url: string } =>
-        Boolean(item.url && isSafeHttpUrl(item.url)),
+        Boolean(item.url && isSafeHttpUrl(item.url) && !isExcludedSite(item.url)),
       )
       .map((item, index) => ({
         // Tavily has no stable result id; the index is unique within one response.

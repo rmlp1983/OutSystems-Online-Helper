@@ -49,6 +49,26 @@ describe('tavilyProvider', () => {
     expect(output.results[1]?.category).toBe('articles');
   });
 
+  it('excludes directory and job sites from the search and the results', async () => {
+    const fetchFn = mockFetch(
+      jsonResponse({
+        results: [
+          { title: 'OutSystems company profile', url: 'https://www.zoominfo.com/c/outsystems/1' },
+          { title: 'OutSystems contacts', url: 'https://rocketreach.co/outsystems-profile' },
+          { title: 'Useful post', url: 'https://medium.com/x/outsystems-tips' },
+        ],
+      }),
+    );
+
+    const output = await tavilyProvider.search('aggregates', providerContext(fetchFn));
+
+    const body = JSON.parse(String(fetchFn.mock.calls[0]?.[1]?.body));
+    expect(body.exclude_domains).toEqual(
+      expect.arrayContaining(['zoominfo.com', 'rocketreach.co']),
+    );
+    expect(output.results.map((r) => r.site)).toEqual(['medium.com']);
+  });
+
   it('does not add "OutSystems" twice', async () => {
     const fetchFn = mockFetch(jsonResponse({ results: [] }));
     await tavilyProvider.search('outsystems timers', providerContext(fetchFn));
