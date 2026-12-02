@@ -1,5 +1,5 @@
 /* Theme switch (ThemeToggle.tsx): a pill-shaped segmented control made of
-   three labelled radio buttons whose inputs are visually hidden. */
+   two labelled radio buttons whose inputs are visually hidden. */
 
 /* The fieldset itself, reset (margin) and styled as the pill track. */
 .toggle {

@@ -1,81 +1,49 @@
 /**
- * Theme state for the app: light, dark or follow the system.
+ * Theme state for the app: light or dark, light by default.
  *
  * `public/theme-init.js` sets `data-theme` on `<html>` before React loads (no
  * flash of the wrong theme); this provider then takes over, keeps the
  * attribute in sync and persists the user's choice in localStorage under the
  * same key. The colours themselves are CSS variables in `src/styles/tokens.css`.
  */
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   THEME_STORAGE_KEY,
   ThemeContext,
-  type ResolvedTheme,
   type ThemeContextValue,
   type ThemePreference,
 } from './themeContext';
 
-const DARK_QUERY = '(prefers-color-scheme: dark)';
-
 /**
- * Reads the saved preference. No saved value means "system". localStorage can
- * throw (for example when storage is blocked), which also falls back to "system".
+ * Reads the saved preference. No saved value (first visit) means "light".
+ * localStorage can throw (for example when storage is blocked), which also
+ * falls back to "light".
  */
 function readStoredPreference(): ThemePreference {
   try {
-    const value = window.localStorage.getItem(THEME_STORAGE_KEY);
-    return value === 'light' || value === 'dark' ? value : 'system';
+    return window.localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
   } catch {
-    return 'system';
+    return 'light';
   }
 }
 
-/** `useSyncExternalStore` subscription to OS theme changes. */
-function subscribeToSystemTheme(onChange: () => void): () => void {
-  const media = window.matchMedia(DARK_QUERY);
-  media.addEventListener('change', onChange);
-  return () => media.removeEventListener('change', onChange);
-}
-
-/** `useSyncExternalStore` snapshot: the OS theme right now. */
-function getSystemTheme(): ResolvedTheme {
-  return window.matchMedia(DARK_QUERY).matches ? 'dark' : 'light';
-}
-
 /**
- * Provides `ThemeContextValue` to the tree and applies the resolved theme as
+ * Provides `ThemeContextValue` to the tree and applies the theme as
  * `data-theme` on `<html>`.
  */
 export function ThemeProvider({ children }: { children: ReactNode }) {
   // Lazy initialiser: read storage once, on mount.
   const [preference, setPreferenceState] = useState<ThemePreference>(readStoredPreference);
-  // Re-renders when the OS theme changes, so "system" follows it live.
-  // The third argument is the server snapshot, required by the API.
-  const systemTheme = useSyncExternalStore<ResolvedTheme>(
-    subscribeToSystemTheme,
-    getSystemTheme,
-    () => 'light',
-  );
-  const resolvedTheme: ResolvedTheme = preference === 'system' ? systemTheme : preference;
 
   useEffect(() => {
-    document.documentElement.dataset.theme = resolvedTheme;
-  }, [resolvedTheme]);
+    document.documentElement.dataset.theme = preference;
+  }, [preference]);
 
-  // "system" removes the stored key instead of saving it, so theme-init.js
-  // also falls back to the OS setting on the next visit.
+  // Saves the choice so theme-init.js applies it on the next visit.
   const setPreference = useCallback((next: ThemePreference) => {
     setPreferenceState(next);
     try {
-      if (next === 'system') window.localStorage.removeItem(THEME_STORAGE_KEY);
-      else window.localStorage.setItem(THEME_STORAGE_KEY, next);
+      window.localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch {
       // Storage unavailable: the choice still applies for this visit.
     }
@@ -83,8 +51,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   // Memoised so consumers re-render only when the theme actually changes.
   const value = useMemo<ThemeContextValue>(
-    () => ({ preference, resolvedTheme, setPreference }),
-    [preference, resolvedTheme, setPreference],
+    () => ({ preference, resolvedTheme: preference, setPreference }),
+    [preference, setPreference],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

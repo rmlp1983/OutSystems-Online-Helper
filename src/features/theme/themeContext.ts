@@ -6,18 +6,18 @@
  */
 import { createContext } from 'react';
 
-/** The user's choice. `system` follows `prefers-color-scheme`. */
-export type ThemePreference = 'light' | 'dark' | 'system';
-/** The theme actually applied (`data-theme` on `<html>`). */
+/** The user's choice. Light is the default when nothing is saved. */
+export type ThemePreference = 'light' | 'dark';
+/** The theme actually applied (`data-theme` on `<html>`). Same as the preference. */
 export type ResolvedTheme = 'light' | 'dark';
 
 /** Value provided by `ThemeProvider` and read with `useTheme`. */
 export interface ThemeContextValue {
   /** What the user chose. */
   preference: ThemePreference;
-  /** What is actually applied, after resolving "system". */
+  /** What is actually applied. Always equal to `preference`; kept for API stability. */
   resolvedTheme: ResolvedTheme;
-  /** Applies a new preference and remembers it (or forgets it for `system`). */
+  /** Applies a new preference and remembers it for the next visit. */
   setPreference: (preference: ThemePreference) => void;
 }
 

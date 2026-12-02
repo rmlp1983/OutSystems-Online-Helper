@@ -4,7 +4,7 @@ Ask any OutSystems question and get **documentation, videos, articles and Q&A** 
 
 - **Quick answer:** a short summary built from web results, with the sources listed below it
 - **Grouped results:** All · Docs · Videos · Articles · Q&A tabs, with counts
-- **Light and dark mode:** follows your system by default, with a manual switch that is remembered
+- **Light and dark mode:** light by default, with a manual switch that is remembered on your next visit
 - **Shareable searches:** every search has its own URL (`/?q=…`), and the back and forward buttons work
 - **Accessible:** keyboard-navigable tabs, skip link, visible focus, screen-reader announcements, reduced-motion support
 - **Free to run:** uses free tiers only, and caching keeps API usage low

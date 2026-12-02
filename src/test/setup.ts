@@ -3,7 +3,7 @@
  * file, both UI (jsdom) and server (`@vitest-environment node`).
  *
  * Adds the jest-dom matchers, resets browser state after each UI test and
- * polyfills `matchMedia`, which jsdom lacks but `ThemeProvider` needs.
+ * polyfills `matchMedia`, which jsdom lacks.
  */
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
